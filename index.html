@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico Digital — Cartão Mais Amigo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBFAF6;
+    --panel:#F3F0E9;
+    --ink:#17201F;
+    --muted:#4A5654;
+    --faint:#7C8683;
+    --line:#E4DFD5;
+    --deep:#0F4C4A;
+    --deep-2:#0A3634;
+    --brand:#F2701D;
+    --crit:#C63B22;
+    --warn:#D2892A;
+    --ok:#2C7A57;
+    --maxw:920px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Inter",system-ui,sans-serif;font-size:17px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 26px;}
+  .mono{font-family:"IBM Plex Mono",monospace;}
+  h1,h2,h3{font-family:"Archivo",sans-serif;margin:0;line-height:1.08;letter-spacing:-.01em;}
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    background:var(--deep);color:#EAF1EF;padding:64px 0 58px;position:relative;overflow:hidden;
+  }
+  header.hero::after{
+    content:"";position:absolute;right:-120px;top:-120px;width:360px;height:360px;border-radius:50%;
+    background:radial-gradient(circle at center, rgba(242,112,29,.16), transparent 68%);
+  }
+  .eyebrow{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;
+    color:#8FBFB8;display:flex;align-items:center;gap:12px;margin-bottom:26px;
+  }
+  .eyebrow::before{content:"";width:26px;height:2px;background:var(--brand);display:inline-block;}
+  header.hero h1{
+    font-size:clamp(30px,5.4vw,52px);font-weight:800;color:#fff;max-width:16ch;
+  }
+  header.hero h1 em{font-style:normal;color:var(--brand);}
+  .dek{margin-top:22px;font-size:clamp(16px,2.2vw,19px);color:#C9D9D6;max-width:56ch;}
+  .meta{
+    margin-top:38px;display:flex;flex-wrap:wrap;gap:26px 40px;
+    border-top:1px solid rgba(255,255,255,.14);padding-top:22px;
+  }
+  .meta div{display:flex;flex-direction:column;gap:3px;}
+  .meta .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7FA8A2;}
+  .meta .v{font-size:15px;color:#EAF1EF;font-weight:500;}
+
+  /* ---------- SECTION SCAFFOLD ---------- */
+  section{padding:56px 0;border-bottom:1px solid var(--line);}
+  section:last-of-type{border-bottom:none;}
+  .sec-label{
+    font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--faint);margin-bottom:16px;
+  }
+  h2{font-size:clamp(23px,3.4vw,32px);font-weight:800;max-width:24ch;}
+  .lead{font-size:19px;color:var(--muted);margin-top:16px;max-width:64ch;}
+
+  /* ---------- CONTEXT STRIP ---------- */
+  .ctx{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:6px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;}
+  .ctx div{padding:22px 22px;border-right:1px solid var(--line);}
+  .ctx div:last-child{border-right:none;}
+  .ctx .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);}
+  .ctx .v{font-family:"Archivo",sans-serif;font-weight:700;font-size:19px;margin-top:8px;line-height:1.25;}
+  .ctx .s{font-size:14px;color:var(--muted);margin-top:6px;}
+
+  /* ---------- SCOREBOARD ---------- */
+  .board{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;}
+  .pill{
+    display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:9px 16px 9px 12px;font-size:14px;font-weight:500;
+  }
+  .dot{width:11px;height:11px;border-radius:50%;flex:none;}
+  .dot.c{background:var(--crit);} .dot.w{background:var(--warn);} .dot.o{background:var(--ok);}
+  .pill b{font-family:"IBM Plex Mono",monospace;font-weight:600;}
+
+  /* ---------- LEAK MAP ---------- */
+  .map{margin-top:10px;}
+  .track{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 22px 26px;margin-bottom:20px;}
+  .track h3{font-size:15px;font-family:"IBM Plex Mono",monospace;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--deep);margin-bottom:6px;}
+  .track .tsub{font-size:14px;color:var(--muted);margin-bottom:20px;}
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;}
+  .step{
+    flex:1 1 auto;min-width:112px;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:12px 13px;display:flex;flex-direction:column;gap:7px;position:relative;
+  }
+  .step .n{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--faint);letter-spacing:.1em;}
+  .step .t{font-size:14px;font-weight:600;line-height:1.25;}
+  .step.leak{background:#FCEEE9;border-color:#EBC4B6;}
+  .step.leak::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--crit);}
+  .step.win{background:#EAF3EE;border-color:#BFDBCC;}
+  .leaktag{
+    display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;font-size:10px;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--crit);font-weight:600;margin-top:2px;
+  }
+  .leaktag::before{content:"▾";}
+  .arrow{display:flex;align-items:center;color:var(--faint);font-size:15px;flex:none;padding:0 1px;}
+  @media(max-width:640px){
+    .flow{flex-direction:column;}
+    .arrow{transform:rotate(90deg);align-self:center;padding:2px 0;}
+    .ctx{grid-template-columns:1fr;}
+    .ctx div{border-right:none;border-bottom:1px solid var(--line);}
+    .ctx div:last-child{border-bottom:none;}
+  }
+
+  /* ---------- FINDINGS ---------- */
+  .finding{
+    background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 26px;margin-top:18px;
+    border-left:5px solid var(--line);
+  }
+  .finding.c{border-left-color:var(--crit);}
+  .finding.w{border-left-color:var(--warn);}
+  .finding.o{border-left-color:var(--ok);}
+  .fhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .fnum{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--faint);font-weight:600;}
+  .finding h3{font-size:20px;font-weight:700;flex:1 1 260px;line-height:1.2;}
+  .sev{
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    font-weight:600;padding:5px 10px;border-radius:6px;white-space:nowrap;
+  }
+  .sev.c{background:#FBE7E1;color:var(--crit);}
+  .sev.w{background:#F7EAD3;color:#9A6516;}
+  .sev.o{background:#E2F0E9;color:var(--ok);}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .row .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:7px;}
+  .row p{margin:0;font-size:15.5px;color:var(--muted);line-height:1.62;}
+  .row .why p{color:var(--ink);}
+  @media(max-width:640px){.row{grid-template-columns:1fr;gap:18px;}}
+
+  /* ---------- GEO ---------- */
+  .geo{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px;margin-top:6px;}
+  .geo svg{width:100%;height:auto;display:block;}
+  .geo .gt h3{font-size:19px;font-weight:700;margin-bottom:12px;}
+  .geo .gt p{margin:0 0 12px;font-size:15px;color:var(--muted);}
+  .geo .gt p:last-child{margin-bottom:0;}
+  @media(max-width:640px){.geo{grid-template-columns:1fr;}}
+
+  /* ---------- VERDICT ---------- */
+  .verdict{background:var(--deep-2);color:#EAF1EF;border-radius:18px;padding:40px 34px;margin-top:6px;position:relative;overflow:hidden;}
+  .verdict::after{content:"";position:absolute;left:-80px;bottom:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(242,112,29,.14),transparent 70%);}
+  .verdict .sec-label{color:#8FBFB8;}
+  .verdict h2{color:#fff;max-width:26ch;}
+  .verdict p{color:#C9D9D6;font-size:17px;max-width:62ch;margin:18px 0 0;}
+  .verdict .kick{font-family:"Archivo";font-weight:700;color:var(--brand);font-size:15px;letter-spacing:.02em;margin-top:26px;}
+
+  footer{padding:30px 0 46px;color:var(--faint);font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.06em;}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;}html{scroll-behavior:auto;}}
+
+  @media print{
+    body{font-size:12px;}
+    header.hero,.verdict{background:var(--deep)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .reveal{opacity:1;transform:none;}
+    section{padding:24px 0;page-break-inside:avoid;}
+    .finding,.track,.geo{page-break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Diagnóstico Digital · Julho 2026</div>
+    <h1>O anúncio traz a pessoa. O que decide a venda é o <em>caminho depois do clique</em> — e é ele que está furado.</h1>
+    <p class="dek">Antes de investir em mídia paga, este documento mostra o que acontece hoje quando alguém demonstra interesse no Cartão Mais Amigo — e onde esse interesse se perde antes de virar cliente.</p>
+    <div class="meta">
+      <div><span class="k">Preparado por</span><span class="v">Ganthis · Grupo Aldabra</span></div>
+      <div><span class="k">Para</span><span class="v">Cartão Mais Amigo</span></div>
+      <div><span class="k">Objetivo do cliente</span><span class="v">Captar novos assinantes via mídia paga</span></div>
+      <div><span class="k">Praça</span><span class="v">Serra / ES</span></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">O que estamos analisando</div>
+    <h2>O ponto de partida</h2>
+    <p class="lead">O Cartão Mais Amigo é um cartão de benefícios local: dá desconto em consultas, exames, farmácias, academias e cursos numa rede de parceiros em Serra. O cliente paga uma anuidade/mensalidade. A meta agora é <strong>crescer a base de assinantes com anúncios pagos</strong>. Para isso funcionar, cada real de mídia precisa encontrar um caminho de compra fluido do outro lado. Foi esse caminho que auditamos.</p>
+    <div class="ctx reveal">
+      <div><div class="k">Produto</div><div class="v">Cartão de descontos em saúde</div><div class="s">Consultas, exames, farmácia, academia, cursos</div></div>
+      <div><div class="k">Ticket</div><div class="v">R$ 32,32 / mês</div><div class="s">Cobrança recorrente · cobre a família toda</div></div>
+      <div><div class="k">Público</div><div class="v">Popular, acessa pelo celular</div><div class="s">Sensível a preço e ainda checando se confia</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">Visão geral dos achados</div>
+    <h2>Cinco pontos travam a conversão hoje</h2>
+    <p class="lead">Nenhum deles é falta de anúncio. Todos estão no que acontece <em>depois</em> que a pessoa já se interessou. Classificamos por gravidade:</p>
+    <div class="board reveal">
+      <div class="pill"><span class="dot c"></span><b>3</b>&nbsp;Críticos — perda direta de venda</div>
+      <div class="pill"><span class="dot w"></span><b>2</b>&nbsp;Atenção — risco relevante</div>
+      <div class="pill"><span class="dot o"></span>Cada um é também uma oportunidade</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">A peça central</div>
+    <h2>Por onde o interesse vaza</h2>
+    <p class="lead">Hoje quem clica num anúncio cai em um de dois caminhos. Marcamos em vermelho os pontos onde a pessoa desiste no meio.</p>
+    <div class="map">
+
+      <div class="track reveal">
+        <h3>Caminho 1 · Pelo site</h3>
+        <div class="tsub">O único caminho que funciona 24 horas — inclusive à noite e no fim de semana, quando o público mais navega.</div>
+        <div class="flow">
+          <div class="step"><span class="n">01</span><span class="t">Anúncio</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="n">02</span><span class="t">Página inicial</span></div>
+          <div class="arrow">→</div>
+          <div class="step leak"><span class="n">03</span><span class="t">Formulário longo: RG, CPF, endereço + contrato inteiro</span><span class="leaktag">desiste aqui</span></div>
+          <div class="arrow">→</div>
+          <div class="step leak"><span class="n">04</span><span class="t">Checkout: digita CPF, nome e endereço de novo</span><span class="leaktag">desiste aqui</span></div>
+          <div class="arrow">→</div>
+          <div class="step leak"><span class="n">05</span><span class="t">Só cartão de crédito</span><span class="leaktag">exclui quem não tem</span></div>
+          <div class="arrow">→</div>
+          <div class="step win"><span class="n">06</span><span class="t">Cliente</span></div>
+        </div>
+      </div>
+
+      <div class="track reveal">
+        <h3>Caminho 2 · Pelo WhatsApp</h3>
+        <div class="tsub">Onde o público prefere conversar antes de pagar — mas o atendimento humano é só seg. a sex., 7h–17h.</div>
+        <div class="flow">
+          <div class="step"><span class="n">01</span><span class="t">Anúncio</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="n">02</span><span class="t">Abre conversa</span></div>
+          <div class="arrow">→</div>
+          <div class="step leak"><span class="n">03</span><span class="t">É noite ou fim de semana (pico dos anúncios)</span><span class="leaktag">fora do horário</span></div>
+          <div class="arrow">→</div>
+          <div class="step leak"><span class="n">04</span><span class="t">Recebe mensagem automática "responderemos depois"</span><span class="leaktag">esfria aqui</span></div>
+          <div class="arrow">→</div>
+          <div class="step"><span class="n">05</span><span class="t">Talvez volte no próximo dia útil</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">Achados em detalhe</div>
+    <h2>O que está acontecendo, e por que importa</h2>
+
+    <div class="finding c reveal">
+      <div class="fhead"><span class="fnum">01</span><h3>O caminho de compra no site é longo e pede a mesma coisa duas vezes</h3><span class="sev c">Crítico</span></div>
+      <div class="row">
+        <div class="what"><div class="lbl">O que acontece</div><p>Para assinar pelo site, a pessoa preenche nome, data de nascimento, RG, CPF, telefones, e-mail, endereço completo e dependentes — e ainda precisa ler e aceitar o contrato inteiro. Depois disso cai no checkout do PagBank e digita de novo e-mail, nome, CPF e endereço, mais os dados do cartão. Na prática, o CPF é digitado três vezes e o endereço, duas.</p></div>
+        <div class="why"><div class="lbl">Por que importa</div><p>Cada campo a mais derruba a conversão. Para um cartão de R$ 32 comprado quase sempre pelo celular, por alguém que ainda está decidindo se confia, esse caminho longo faz muita gente desistir no meio. Você paga pelo clique e perde a venda no formulário.</p></div>
+      </div>
+    </div>
+
+    <div class="finding c reveal">
+      <div class="fhead"><span class="fnum">02</span><h3>A forma de pagamento mais fácil não existe no site</h3><span class="sev c">Crítico</span></div>
+      <div class="row">
+        <div class="what"><div class="lbl">O que acontece</div><p>O maior argumento de venda do cartão — pagar junto com a conta de luz da EDP, sem precisar de cartão de crédito — só pode ser fechado presencialmente, na sede ou nas policlínicas. No site, a única opção é cartão de crédito recorrente.</p></div>
+        <div class="why"><div class="lbl">Por que importa</div><p>Justamente o público que o cartão atende é o que menos tem cartão de crédito, ou mais receia uma cobrança recorrente. A facilidade que convenceria essa pessoa está indisponível no canal onde ela chega primeiro. É como guardar a melhor oferta numa gaveta que o cliente não abre.</p></div>
+      </div>
+    </div>
+
+    <div class="finding c reveal">
+      <div class="fhead"><span class="fnum">03</span><h3>O WhatsApp não atende no horário em que o público está online</h3><span class="sev c">Crítico</span></div>
+      <div class="row">
+        <div class="what"><div class="lbl">O que acontece</div><p>O atendimento humano é de segunda a sexta, das 7h às 17h. Mas esse público vê anúncio e resolve assuntos de saúde à noite e no fim de semana, depois do trabalho. Nesse horário quem responde é uma mensagem automática de "responderemos o mais breve possível". Há ainda uma divergência: o site informa 8h–18h; o WhatsApp, 7h–17h.</p></div>
+        <div class="why"><div class="lbl">Por que importa</div><p>Lead de anúncio é impulso e esfria rápido. Se a pessoa clica empolgada às 21h de um sábado e cai no robô, na segunda já esqueceu. Você paga pela conversa e perde a venda no silêncio — é o vazamento mais direto entre verba e resultado.</p></div>
+      </div>
+    </div>
+
+    <div class="finding w reveal">
+      <div class="fhead"><span class="fnum">04</span><h3>A adesão presencial passa por clínicas com imagem fragilizada</h3><span class="sev w">Atenção</span></div>
+      <div class="row">
+        <div class="what"><div class="lbl">O que acontece</div><p>A modalidade conta de luz se fecha na sede ou nas policlínicas. A sede tem ótima avaliação no Google (4,2). As policlínicas, não: a unidade de Laranjeiras está em 2,1, com mais de 200 avaliações e reclamações recorrentes de demora e desorganização.</p></div>
+        <div class="why"><div class="lbl">Por que importa</div><p>Se levamos alguém recém-conquistado para fechar numa unidade mal avaliada, parte pesquisa antes, se assusta e desiste — e quem vai pode ter uma primeira experiência ruim. Para o cliente final, "é tudo o Amigo": a fila da clínica vira percepção do cartão e alimenta cancelamento. Marketing não conserta operação; só acelera a chegada de gente ao gargalo.</p></div>
+      </div>
+    </div>
+
+    <div class="finding c reveal">
+      <div class="fhead"><span class="fnum">05</span><h3>No site, só dá pra pagar no cartão de crédito — sem Pix nem boleto</h3><span class="sev c">Crítico</span></div>
+      <div class="row">
+        <div class="what"><div class="lbl">O que acontece</div><p>No checkout, a única forma de pagamento é cartão de crédito recorrente. Não há Pix — hoje o meio mais usado no Brasil, que praticamente todo mundo tem — nem boleto. Também não existe a opção de pagar a anuidade de uma vez, com desconto.</p></div>
+        <div class="why"><div class="lbl">Por que importa</div><p>Para um público popular, o cartão de crédito é justamente o meio menos disponível e o que mais gera receio de cobrança recorrente. Sem Pix, fecha-se a porta para quem decidiu comprar mas não quer, ou não pode, usar cartão. E uma anuidade à vista com desconto (via Pix ou boleto) seria um atrativo forte: melhora o caixa, prende o cliente além dos 7 dias de arrependimento e reduz cancelamento. Hoje essa alavanca simplesmente não existe.</p></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label">Um detalhe do território</div>
+    <h2>A operação tem duas regiões, não uma</h2>
+    <p class="lead">Isso muda como qualquer ação que dependa de ir a uma unidade precisa ser feita.</p>
+    <div class="geo reveal">
+      <div>
+        <svg viewBox="0 0 320 260" role="img" aria-label="Mapa esquemático de Serra mostrando o polo sul com três unidades próximas e Jacaraípe isolada ao norte">
+          <rect x="0" y="0" width="320" height="260" rx="12" fill="#EEF4F2"/>
+          <path d="M40 235 C 90 205, 60 150, 120 120 C 180 92, 150 40, 220 30" fill="none" stroke="#CBD8D5" stroke-width="2" stroke-dasharray="4 5"/>
+          <text x="228" y="30" font-family="IBM Plex Mono, monospace" font-size="9" fill="#7C8683">litoral</text>
+          <!-- Polo Sul cluster -->
+          <circle cx="95" cy="192" r="34" fill="rgba(15,76,74,.08)" stroke="#0F4C4A" stroke-width="1" stroke-dasharray="3 3"/>
+          <circle cx="84" cy="186" r="6" fill="#0F4C4A"/>
+          <circle cx="104" cy="180" r="6" fill="#0F4C4A"/>
+          <circle cx="98" cy="204" r="6" fill="#0F4C4A"/>
+          <text x="95" y="240" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#0F4C4A" font-weight="600">POLO SUL</text>
+          <text x="95" y="252" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#4A5654">Sede · Laranjeiras · Novo Horizonte</text>
+          <!-- Jacaraipe -->
+          <circle cx="232" cy="66" r="7" fill="#F2701D"/>
+          <text x="232" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#B4530F" font-weight="600">JACARAÍPE</text>
+          <text x="232" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="8.5" fill="#4A5654">unidade isolada</text>
+          <!-- distance -->
+          <line x1="120" y1="176" x2="212" y2="78" stroke="#B4530F" stroke-width="1.2" stroke-dasharray="2 4"/>
+          <text x="182" y="120" font-family="IBM Plex Mono, monospace" font-size="9" fill="#B4530F">~8 km</text>
+        </svg>
+      </div>
+      <div class="gt">
+        <h3>Um polo denso e um ponto isolado</h3>
+        <p>Sede, Laranjeiras e Novo Horizonte estão praticamente juntas no centro-sul (eixo CIVIT / Laranjeiras). Para efeito de venda presencial, funcionam como um único polo — com folga de atendimento.</p>
+        <p>Jacaraípe fica sozinha no litoral norte, a cerca de 8 km. Para quem mora lá, ir até uma unidade do sul inviabiliza a adesão presencial.</p>
+        <p>Conclusão prática: qualquer campanha que dependa de presença precisa tratar norte e sul como dois públicos separados, cada um encaminhado para a sua unidade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="verdict reveal">
+      <div class="sec-label">O diagnóstico em uma frase</div>
+      <h2>O problema não é a falta de anúncio. É o balde furado.</h2>
+      <p>Ligar a mídia paga hoje seria abrir a torneira com o balde furado: parte da verba viraria clique que morre no formulário, conversa que cai no robô da madrugada, ou visita a uma unidade que assusta. O interesse até chega — mas escorre antes de virar cliente pagante.</p>
+      <p>A boa notícia é que cada furo aqui é também uma alavanca. Encurtar o caminho de compra, abrir a conta de luz no digital, cobrir o WhatsApp nos horários certos e organizar a adesão por região não são reparos cosméticos: são o que faz o mesmo real de mídia render várias vezes mais.</p>
+      <p class="kick">→ Próximo passo: o plano de ação, ponto a ponto, com o que estancar primeiro.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">GANTHIS · GRUPO ALDABRA — DIAGNÓSTICO CONFIDENCIAL PREPARADO PARA CARTÃO MAIS AMIGO · JULHO 2026</div>
+</footer>
+
+<script>
+  const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
